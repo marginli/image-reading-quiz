@@ -56,7 +56,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 <button id="cont">繼續做選答題</button><button id="rev">回頭看我的答案</button></div>
 </section>
 </main>
-<script src="config.js"></script><script src="items.js"></script>
+<script src="config.js?2"></script><script src="items.js"></script>
 <script>{
 const $=i=>document.getElementById(i),KEY='quiz-v1',NF=24,MUST=ITEMS.filter(q=>q.must).length;
 let st={who:'',a:{},t:{},i:0,id:''};try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
