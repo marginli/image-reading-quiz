@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>神經影像判讀題組</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta property="og:title" content="神經影像判讀題組"><meta property="og:description" content="用手指轉動立體影像，點選答案。必答 15 題，其餘選答。">
+<style>
+:root{color-scheme:dark;--bg:#0c0e10;--pane:#171a1e;--ink:#f3f1ec;--dim:#a9adb3;--line:#343a41;--or:#ff9a2e;--bl:#4fb0ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+main{max-width:560px;margin:auto;padding:8px 14px 20px}
+[hidden]{display:none!important}
+h1{font-size:32px;line-height:1.15;margin:18px 0 10px}h2{font-size:20px;line-height:1.3;margin:7px 0 1px}#hint{font-size:14px;line-height:1.4}
+p{margin:8px 0}.dim{color:var(--dim);font-size:15px}ul{padding-left:1.2em;margin:8px 0}li{margin:5px 0}
+label{display:block;margin:18px 0 6px;font-weight:600}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--pane);border:1px solid #6b727b;border-radius:10px;padding:11px 13px}
+button,.btn{font:inherit;font-weight:600;color:var(--ink);background:var(--pane);border:1px solid #59616a;border-radius:12px;min-height:50px;padding:9px 14px;cursor:pointer;width:100%;text-align:center;text-decoration:none;display:block}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+.go{background:var(--ink);color:#111;border-color:var(--ink)}button:disabled{opacity:.45;cursor:default}
+.bar{height:5px;background:var(--line);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ink)}
+.top{display:flex;justify-content:space-between;font-size:15px;color:var(--dim);margin-bottom:6px}
+#view{position:relative;width:100%;max-width:min(100%,46vh);aspect-ratio:1;margin:6px auto;background:#000;border-radius:14px;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+#pic{position:absolute;inset:0;background-size:600% 400%;background-repeat:no-repeat}
+#mark{position:absolute;left:50%;top:50%;width:22%;height:22%;transform:translate(-50%,-50%);border:2px solid #fff;border-radius:50%;pointer-events:none}
+#mark.s{width:9%;height:9%}
+#wait{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim)}
+#tip{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:14px;color:#fff;text-shadow:0 0 4px #000,0 0 4px #000;pointer-events:none}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.seg button{min-height:44px;padding:4px;font-size:15px;font-weight:500}.seg [aria-pressed=true]{background:#e9e6df;color:#111}
+.ans{display:grid;gap:6px;margin-top:8px;grid-template-columns:1fr 1fr}.ans button{min-height:46px;padding:5px 6px;font-size:16px;line-height:1.3}.ans :last-child{grid-column:1/-1}
+.ans [aria-pressed=true]{background:#e9e6df;color:#111}
+.nav{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px}.nav button{min-height:44px;padding:5px;font-weight:500}
+.o{color:var(--or);font-weight:700}.b{color:var(--bl);font-weight:700}
+.stack{display:grid;gap:10px;margin-top:16px}#msg{min-height:1.6em}details{margin-top:4px}summary{cursor:pointer;color:var(--dim);padding:7px 0;font-size:15px}
+</style></head><body><main>
+<section id="start">
+<h1>神經影像判讀題組</h1>
+<p>高基氏染色的立體影像，請依你的經驗點選答案。沒有標準答案，<b>看不出來也是有用的答案</b>。</p>
+<ul><li>必答 15 題，做完就能送出。另外 25 題選答。</li><li>用手指左右滑動圖片，可以轉動。</li><li>圖下方可切換「上色」「原始影像」「整體形狀」。</li><li>中途關掉沒關係，用同一支手機再打開會接著做。</li></ul>
+<label for="who">你的名字或暱稱</label><input id="who" maxlength="30" autocomplete="name">
+<div class="stack"><button class="go" id="begin">開始</button></div>
+<p class="dim">名字和答案只交給題組的發起人。請先不要和別人討論答案。</p>
+</section>
+<section id="quiz" hidden>
+<div class="top"><span id="num"></span><span id="part"></span></div><div class="bar"><i id="prog"></i></div>
+<h2 id="ask"></h2><div class="dim" id="hint"></div>
+<div id="view"><div id="wait">載入中…</div><div id="pic" role="img" aria-label="可轉動的影像"></div><div id="mark"></div><div id="tip">左右滑動可以轉動</div></div>
+<div class="seg" id="seg"><button data-m="c">上色</button><button data-m="r">原始影像</button><button data-m="w">整體形狀</button></div>
+<div class="ans" id="ans"></div>
+<details id="more"><summary>補充說明（可不填）</summary><textarea id="note" rows="2" maxlength="150" aria-label="補充說明"></textarea></details>
+<div class="nav"><button id="back">上一題</button><button id="next">下一題</button></div>
+</section>
+<section id="end" hidden>
+<h1 id="et"></h1><p id="ed"></p>
+<div class="stack"><button class="go" id="send">送出答案</button><div id="msg" role="status"></div>
+<div id="alt" class="stack" hidden><a class="btn" id="line" rel="noopener">用 LINE 傳回給發起人</a><button id="copy">複製答案</button><textarea id="txt" rows="4" readonly aria-label="答案文字"></textarea></div>
+<button id="cont">繼續做選答題</button><button id="rev">回頭看我的答案</button></div>
+</section>
+</main>
+<script src="config.js"></script><script src="items.js"></script>
+<script>{
+const $=i=>document.getElementById(i),KEY='quiz-v1',NF=24,MUST=ITEMS.filter(q=>q.must).length;
+let st={who:'',a:{},t:{},i:0,id:''};try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+if(!st.id)st.id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const OPT={same:[['Y','是，同一顆'],['N','不是，不同細胞'],['U','看不出來']],soma:[['N1','是，神經元的本體'],['G1','是，膠細胞的本體'],['S1','是本體，分不出種類'],['X','不是細胞本體'],['U','看不出來']]};
+const show=s=>{for(const x of['start','quiz','end'])$(x).hidden=x!==s;scrollTo(0,0)};
+const done=()=>ITEMS.filter(q=>st.a[q.n]).length,mustDone=()=>ITEMS.filter(q=>q.must&&st.a[q.n]).length;
+let mode='c',ang=0,auto=true,drag=null,ready=false,touched=false,cur=0;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const url=(q,m)=>'img/'+String(q.n).padStart(2,'0')+m+'.webp',cache={};
+const load=(q,m)=>cache[url(q,m)]??=new Promise((ok,no)=>{const im=new Image;im.onload=()=>ok(im);im.onerror=()=>{delete cache[url(q,m)];no()};im.src=url(q,m)});
+function draw(){let a=((Math.round(ang)%48)+48)%48,flip=a>=NF,k=a%NF;$('pic').style.transform=flip?'scaleX(-1)':'';$('pic').style.backgroundPosition=(k%6)*20+'% '+Math.floor(k/6)*100/3+'%'}
+function pic(){const q=ITEMS[cur],m=mode;ready=false;$('pic').style.backgroundImage='none';$('wait').hidden=false;$('wait').textContent='載入中…';
+ load(q,m).then(()=>{if(ITEMS[cur]!==q||mode!==m)return;$('pic').style.backgroundImage=`url(${url(q,m)})`;$('wait').hidden=true;ready=true;draw()},()=>{if(ITEMS[cur]===q&&mode===m)$('wait').textContent='圖片沒有載入，請點「上色」再試一次'});
+ $('mark').hidden=q.kind==='same'&&m!=='w';$('mark').className=m==='w'?'s':'';
+ for(const b of $('seg').children)b.setAttribute('aria-pressed',b.dataset.m===m)}
+function open(i){cur=st.i=Math.max(0,Math.min(ITEMS.length-1,i));save();const q=ITEMS[cur];mode='c';ang=0;
+ $('num').textContent=`第 ${cur+1} 題`;$('part').textContent=q.must?`必答，共 ${MUST} 題`:`選答，共 ${ITEMS.length-MUST} 題`;
+ $('prog').style.width=(q.must?(cur+1)/MUST:(cur+1-MUST)/(ITEMS.length-MUST))*100+'%';
+ $('ask').innerHTML=q.kind==='same'?'<span class="o">橘色</span>和<span class="b">藍色</span>是同一顆細胞嗎？':'白圈裡是細胞本體嗎？';
+ $('hint').textContent=(q.kind==='same'?'同一條纖維，或同一顆細胞的不同部分，都算「是」。':'請判斷圖中央的位置。')+(q.edge?'這裡靠近影像邊界，有一部分在畫面外。':'');
+ $('ans').className='ans'+(q.kind==='same'?'':'');
+ $('ans').innerHTML=OPT[q.kind].map(([v,t])=>`<button data-v="${v}" aria-pressed="${st.a[q.n]===v}">${t}</button>`).join('');
+ $('note').value=st.t[q.n]||'';$('more').open=!!st.t[q.n];$('back').disabled=cur===0;nextBtn();$('tip').hidden=touched;
+ show('quiz');pic();const n=ITEMS[cur+1];load(q,'r').catch(()=>{});if(n)load(n,'c').catch(()=>{})}
+function nextBtn(){const q=ITEMS[cur];$('next').textContent=cur===MUST-1||cur===ITEMS.length-1?'完成':'下一題';$('next').disabled=q.must&&!st.a[q.n]}
+function forward(){if(cur===MUST-1||cur===ITEMS.length-1)finish();else open(cur+1)}
+function text(){return`判讀結果\n名字：${st.who}\n代碼：${st.id}\n`+ITEMS.filter(q=>st.a[q.n]).map(q=>q.n+st.a[q.n]).join(' ')+Object.entries(st.t).filter(x=>x[1]).map(x=>`\n補充${x[0]}：${x[1]}`).join('')}
+function finish(){const all=done()===ITEMS.length,ok=mustDone()===MUST;$('et').textContent=all?'全部完成，謝謝你':ok?'必答題完成，謝謝你':'還有必答題沒做';
+ $('ed').textContent=ok?`已回答 ${done()} 題。請按「送出答案」。`+(all?'':'有空的話，送出後可以再做選答題；之後再送一次就會更新。'):'';
+ $('send').hidden=!ENDPOINT||!ok;$('send').disabled=false;$('send').textContent='送出答案';$('msg').textContent='';$('alt').hidden=!!ENDPOINT||!ok;if(!ENDPOINT&&ok)$('ed').textContent=`已回答 ${done()} 題。請用下面的方式傳回。`;
+ $('cont').hidden=all;$('cont').textContent=ok?'繼續做選答題':'回去做必答題';const t=text();$('txt').value=t;$('line').href='https://line.me/R/share?text='+encodeURIComponent(t);show('end')}
+async function send(){const b=$('send');b.disabled=true;b.textContent='送出中…';$('msg').textContent='';
+ const c=new AbortController,k=setTimeout(()=>c.abort(),25000);
+ try{const r=await fetch(ENDPOINT,{method:'POST',body:JSON.stringify({id:st.id,who:st.who,a:st.a,t:st.t}),signal:c.signal}),j=await r.json();if(!j.ok)throw 0;b.textContent='已送出';$('msg').textContent='收到你的答案了，謝謝。';$('alt').hidden=true}
+ catch(e){b.disabled=false;b.textContent='再送一次';$('msg').textContent='沒有收到送達確認。請再送一次，或用下面的方式傳回。';$('alt').hidden=false}clearTimeout(k)}
+$('who').value=st.who;if(done())$('begin').textContent='接著做';
+$('begin').onclick=()=>{const w=$('who').value.trim();if(!w){$('who').focus();$('who').placeholder='請先填名字或暱稱';return}st.who=w;save();const i=ITEMS.findIndex(q=>!st.a[q.n]);if(i<0||(i===MUST&&st.i<MUST))finish();else open(i)};
+$('ans').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=ITEMS[cur];st.a[q.n]=b.dataset.v;save();for(const x of $('ans').children)x.setAttribute('aria-pressed',x===b);nextBtn();const at=cur;if(!$('more').open)setTimeout(()=>{if(cur===at&&!$('quiz').hidden)forward()},350)};
+$('note').oninput=e=>{st.t[ITEMS[cur].n]=e.target.value.trim();save()};
+$('back').onclick=()=>open(cur-1);$('next').onclick=forward;$('send').onclick=send;
+$('cont').onclick=()=>{const i=ITEMS.findIndex(q=>!st.a[q.n]);open(i<0?0:i)};$('rev').onclick=()=>open(0);
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('txt').value)}catch(e){$('txt').focus();$('txt').select();document.execCommand('copy')}$('copy').textContent='已複製'};
+$('seg').onclick=e=>{const b=e.target.closest('button');if(b){mode=b.dataset.m;pic()}};
+const V=$('view');V.onpointerdown=e=>{drag=[e.clientX,ang];auto=false;V.setPointerCapture(e.pointerId)};V.onpointermove=e=>{if(drag){ang=drag[1]+(e.clientX-drag[0])/V.clientWidth*30;touched=true;$('tip').hidden=true;draw()}};V.onpointerup=V.onpointercancel=()=>{drag=null;clearTimeout(V.t);V.t=setTimeout(()=>auto=true,4000)};
+if(!still)setInterval(()=>{if(auto&&ready&&!drag&&!$('quiz').hidden){ang+=1;draw()}},170);
+}</script></body></html>
