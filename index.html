@@ -65,16 +65,16 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const OPT={same:[['Y','是，同一顆'],['N','不是，不同細胞'],['U','看不出來']],soma:[['N1','是，神經元的本體'],['G1','是，膠細胞的本體'],['S1','是本體，分不出種類'],['X','不是細胞本體'],['U','看不出來']]};
 const show=s=>{for(const x of['start','quiz','end'])$(x).hidden=x!==s;scrollTo(0,0)};
 const done=()=>ITEMS.filter(q=>st.a[q.n]).length,mustDone=()=>ITEMS.filter(q=>q.must&&st.a[q.n]).length;
-let mode='c',ang=0,auto=true,drag=null,ready=false,touched=false,cur=0;
+let mode='w',ang=0,auto=true,drag=null,ready=false,touched=false,cur=0;
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const url=(q,m)=>'img/'+String(q.n).padStart(2,'0')+m+'.webp',cache={};
 const load=(q,m)=>cache[url(q,m)]??=new Promise((ok,no)=>{const im=new Image;im.onload=()=>ok(im);im.onerror=()=>{delete cache[url(q,m)];no()};im.src=url(q,m)});
 function draw(){let a=((Math.round(ang)%48)+48)%48,flip=a>=NF,k=a%NF;$('pic').style.transform=flip?'scaleX(-1)':'';$('pic').style.backgroundPosition=(k%6)*20+'% '+Math.floor(k/6)*100/3+'%'}
 function pic(){const q=ITEMS[cur],m=mode;ready=false;$('pic').style.backgroundImage='none';$('wait').hidden=false;$('wait').textContent='載入中…';
- load(q,m).then(()=>{if(ITEMS[cur]!==q||mode!==m)return;$('pic').style.backgroundImage=`url(${url(q,m)})`;$('wait').hidden=true;ready=true;draw()},()=>{if(ITEMS[cur]===q&&mode===m)$('wait').textContent='圖片沒有載入，請點「上色」再試一次'});
+ load(q,m).then(()=>{if(ITEMS[cur]!==q||mode!==m)return;$('pic').style.backgroundImage=`url(${url(q,m)})`;$('wait').hidden=true;ready=true;draw()},()=>{if(ITEMS[cur]===q&&mode===m)$('wait').textContent='圖片沒有載入，請點「整體形狀」再試一次'});
  $('mark').hidden=q.kind==='same'&&m!=='w';$('mark').className=m==='w'?'s':'';
  for(const b of $('seg').children)b.setAttribute('aria-pressed',b.dataset.m===m)}
-function open(i){cur=st.i=Math.max(0,Math.min(ITEMS.length-1,i));save();const q=ITEMS[cur];mode='c';ang=0;
+function open(i){cur=st.i=Math.max(0,Math.min(ITEMS.length-1,i));save();const q=ITEMS[cur];mode='w';ang=0;
  $('num').textContent=`第 ${cur+1} 題`;$('part').textContent=q.must?`必答，共 ${MUST} 題`:`選答，共 ${ITEMS.length-MUST} 題`;
  $('prog').style.width=(q.must?(cur+1)/MUST:(cur+1-MUST)/(ITEMS.length-MUST))*100+'%';
  $('ask').innerHTML=q.kind==='same'?'<span class="o">橘色</span>和<span class="b">藍色</span>是同一顆細胞嗎？':'白圈裡是細胞本體嗎？';
@@ -82,7 +82,7 @@ function open(i){cur=st.i=Math.max(0,Math.min(ITEMS.length-1,i));save();const q=
  $('ans').className='ans'+(q.kind==='same'?'':'');
  $('ans').innerHTML=OPT[q.kind].map(([v,t])=>`<button data-v="${v}" aria-pressed="${st.a[q.n]===v}">${t}</button>`).join('');
  $('note').value=st.t[q.n]||'';$('more').open=!!st.t[q.n];$('back').disabled=cur===0;nextBtn();$('tip').hidden=touched;
- show('quiz');pic();const n=ITEMS[cur+1];load(q,'r').catch(()=>{});if(n)load(n,'c').catch(()=>{})}
+ show('quiz');pic();const n=ITEMS[cur+1];load(q,'c').catch(()=>{});if(n)load(n,'w').catch(()=>{})}
 function nextBtn(){const q=ITEMS[cur];$('next').textContent=cur===MUST-1||cur===ITEMS.length-1?'完成':'下一題';$('next').disabled=q.must&&!st.a[q.n]}
 function forward(){if(cur===MUST-1||cur===ITEMS.length-1)finish();else open(cur+1)}
 function text(){return`判讀結果\n名字：${st.who}\n代碼：${st.id}\n`+ITEMS.filter(q=>st.a[q.n]).map(q=>q.n+st.a[q.n]).join(' ')+Object.entries(st.t).filter(x=>x[1]).map(x=>`\n補充${x[0]}：${x[1]}`).join('')}
