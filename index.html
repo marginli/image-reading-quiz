@@ -30,12 +30,12 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .ans [aria-pressed=true]{background:#e9e6df;color:#111}
 .nav{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px}.nav button{min-height:44px;padding:5px;font-weight:500}
 .o{color:var(--or);font-weight:700}.b{color:var(--bl);font-weight:700}
-.stack{display:grid;gap:10px;margin-top:16px}#msg{min-height:1.6em}details{margin-top:4px}summary{cursor:pointer;color:var(--dim);padding:7px 0;font-size:15px}
+.stack{display:grid;gap:10px;margin-top:16px}#msg,#sync{min-height:1.6em}details{margin-top:4px}summary{cursor:pointer;color:var(--dim);padding:7px 0;font-size:15px}
 </style></head><body><main>
 <section id="start">
 <h1>神經影像判讀題組</h1>
 <p>高基氏染色的立體影像，請依你的經驗點選答案。沒有標準答案，<b>看不出來也是有用的答案</b>。</p>
-<ul><li>必答 15 題，做完就能送出。另外 25 題選答。</li><li>用手指左右滑動圖片，可以轉動。</li><li>圖下方可切換「上色」「原始影像」「整體形狀」。</li><li>中途關掉沒關係，用同一支手機再打開會接著做。</li></ul>
+<ul><li>必答 15 題，另外 25 題選答，做幾題都可以。</li><li>每答一題，答案就會自動送出，不用等到全部做完。想改答案，回上一題重選就會更新。</li><li>用手指左右滑動圖片，可以轉動。</li><li>圖下方可切換「上色」「原始影像」「整體形狀」。</li><li>中途關掉沒關係，用同一支手機再打開會接著做。</li></ul>
 <label for="who">你的名字或暱稱</label><input id="who" maxlength="30" autocomplete="name">
 <div class="stack"><button class="go" id="begin">開始</button></div>
 <p class="dim">名字和答案只交給題組的發起人。</p>
@@ -46,12 +46,13 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 <div id="view"><div id="wait">載入中…</div><div id="pic" role="img" aria-label="可轉動的影像"></div><div id="mark"></div><div id="tip">左右滑動可以轉動</div></div>
 <div class="seg" id="seg"><button data-m="c">上色</button><button data-m="r">原始影像</button><button data-m="w">整體形狀</button></div>
 <div class="ans" id="ans"></div>
+<div class="dim" id="sync" role="status"></div>
 <details id="more"><summary>補充說明（可不填）</summary><textarea id="note" rows="2" maxlength="150" aria-label="補充說明"></textarea></details>
 <div class="nav"><button id="back">上一題</button><button id="next">下一題</button></div>
 </section>
 <section id="end" hidden>
 <h1 id="et"></h1><p id="ed"></p>
-<div class="stack"><button class="go" id="send">送出答案</button><div id="msg" role="status"></div>
+<div class="stack"><button class="go" id="send">再送一次</button><div id="msg" role="status"></div>
 <div id="alt" class="stack" hidden><a class="btn" id="line" rel="noopener">用 LINE 傳回給發起人</a><button id="copy">複製答案</button><textarea id="txt" rows="4" readonly aria-label="答案文字"></textarea></div>
 <button id="cont">繼續做選答題</button><button id="rev">回頭看我的答案</button></div>
 </section>
@@ -87,17 +88,22 @@ function nextBtn(){const q=ITEMS[cur];$('next').textContent=cur===MUST-1||cur===
 function forward(){if(cur===MUST-1||cur===ITEMS.length-1)finish();else open(cur+1)}
 function text(){return`判讀結果\n名字：${st.who}\n代碼：${st.id}\n`+ITEMS.filter(q=>st.a[q.n]).map(q=>q.n+st.a[q.n]).join(' ')+Object.entries(st.t).filter(x=>x[1]).map(x=>`\n補充${x[0]}：${x[1]}`).join('')}
 function finish(){const all=done()===ITEMS.length,ok=mustDone()===MUST;$('et').textContent=all?'全部完成，謝謝你':ok?'必答題完成，謝謝你':'還有必答題沒做';
- $('ed').textContent=ok?`已回答 ${done()} 題。請按「送出答案」。`+(all?'':'有空的話，送出後可以再做選答題；之後再送一次就會更新。'):'';
- $('send').hidden=!ENDPOINT||!ok;$('send').disabled=false;$('send').textContent='送出答案';$('msg').textContent='';$('alt').hidden=!!ENDPOINT||!ok;if(!ENDPOINT&&ok)$('ed').textContent=`已回答 ${done()} 題。請用下面的方式傳回。`;
- $('cont').hidden=all;$('cont').textContent=ok?'繼續做選答題':'回去做必答題';const t=text();$('txt').value=t;$('line').href='https://line.me/R/share?text='+encodeURIComponent(t);show('end')}
-async function send(){const b=$('send');b.disabled=true;b.textContent='送出中…';$('msg').textContent='';
- const c=new AbortController,k=setTimeout(()=>c.abort(),25000);
- try{const r=await fetch(ENDPOINT,{method:'POST',body:JSON.stringify({id:st.id,who:st.who,a:st.a,t:st.t}),signal:c.signal}),j=await r.json();if(!j.ok)throw 0;b.textContent='已送出';$('msg').textContent='收到你的答案了，謝謝。';$('alt').hidden=true}
- catch(e){b.disabled=false;b.textContent='再送一次';$('msg').textContent='沒有收到送達確認。請再送一次，或用下面的方式傳回。';$('alt').hidden=false}clearTimeout(k)}
+ $('ed').textContent=`已回答 ${done()} 題。`+(ENDPOINT?'答案在作答時會自動送出。':ok?'請用下面的方式傳回。':'')+(ok&&!all?'有空的話可以繼續做選答題。':'');
+ $('cont').hidden=all;$('cont').textContent=ok?'繼續做選答題':'回去做必答題';const t=text();$('txt').value=t;$('line').href='https://line.me/R/share?text='+encodeURIComponent(t);show('end');ui();if(dirty())push(0)}
+// 每次都送全部答案，收答案程式會更新同一人的同一列；st.r＝改到第幾次，st.s＝已送達第幾次
+let pt=0,busy=false,state='';
+const dirty=()=>!!ENDPOINT&&done()>0&&st.s!==(st.r||0),change=()=>{st.r=(st.r||0)+1;save()};
+function ui(){const bad=state==='bad'&&dirty(),t=!ENDPOINT||!done()?'':bad?'還沒送達，會自動再試':dirty()?'送出中…':`已送出 ${done()} 題的答案`;
+ $('sync').textContent=t;$('msg').textContent=t;$('send').hidden=!bad;$('send').disabled=busy;$('alt').hidden=ENDPOINT?!bad:!done()}
+function push(ms){clearTimeout(pt);if(dirty())pt=setTimeout(send,ms);ui()}
+async function send(){clearTimeout(pt);if(busy||!dirty())return;busy=true;ui();const v=st.r||0,c=new AbortController,k=setTimeout(()=>c.abort(),25000);
+ try{const r=await fetch(ENDPOINT,{method:'POST',keepalive:true,body:JSON.stringify({id:st.id,who:st.who,a:st.a,t:st.t}),signal:c.signal}),j=await r.json();if(!j.ok)throw 0;st.s=v;save();state='ok'}
+ catch(e){state='bad'}clearTimeout(k);busy=false;push(state==='bad'?10000:300)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)send();else push(0)});addEventListener('pagehide',()=>send());addEventListener('online',()=>push(0));
 $('who').value=st.who;if(done())$('begin').textContent='接著做';
-$('begin').onclick=()=>{const w=$('who').value.trim();if(!w){$('who').focus();$('who').placeholder='請先填名字或暱稱';return}st.who=w;save();const i=ITEMS.findIndex(q=>!st.a[q.n]);if(i<0||(i===MUST&&st.i<MUST))finish();else open(i)};
-$('ans').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=ITEMS[cur];st.a[q.n]=b.dataset.v;save();for(const x of $('ans').children)x.setAttribute('aria-pressed',x===b);nextBtn();const at=cur;if(!$('more').open)setTimeout(()=>{if(cur===at&&!$('quiz').hidden)forward()},350)};
-$('note').oninput=e=>{st.t[ITEMS[cur].n]=e.target.value.trim();save()};
+$('begin').onclick=()=>{const w=$('who').value.trim();if(!w){$('who').focus();$('who').placeholder='請先填名字或暱稱';return}if(st.who!==w){st.who=w;change()}push(0);const i=ITEMS.findIndex(q=>!st.a[q.n]);if(i<0||(i===MUST&&st.i<MUST))finish();else open(i)};
+$('ans').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=ITEMS[cur];if(st.a[q.n]!==b.dataset.v){st.a[q.n]=b.dataset.v;change()}push(500);for(const x of $('ans').children)x.setAttribute('aria-pressed',x===b);nextBtn();const at=cur;if(!$('more').open)setTimeout(()=>{if(cur===at&&!$('quiz').hidden)forward()},350)};
+$('note').oninput=e=>{st.t[ITEMS[cur].n]=e.target.value.trim();change();push(2000)};
 $('back').onclick=()=>open(cur-1);$('next').onclick=forward;$('send').onclick=send;
 $('cont').onclick=()=>{const i=ITEMS.findIndex(q=>!st.a[q.n]);open(i<0?0:i)};$('rev').onclick=()=>open(0);
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('txt').value)}catch(e){$('txt').focus();$('txt').select();document.execCommand('copy')}$('copy').textContent='已複製'};
